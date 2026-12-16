@@ -1,0 +1,114 @@
+"""CivicTrack Help Assistant - an AI chatbot for citizens and staff.
+
+Open to everyone (signed-in or not). Grounded with live, non-sensitive facts:
+platform counts, department contacts, emergency numbers, and - when the user
+quotes a complaint code - that complaint's public status. History is stored in
+our own `chat_messages` table. Replies stream as Server-Sent Events.
+"""
+
+import json
+import re
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from database import AsyncSessionLocal, get_db
+from models_db import ChatMessage, Complaint
+from routers.complaints_router import optional_member
+
+router = APIRouter(prefix="/chat", tags=["chat"])
+
+CODE_RE = re.compile(r"\bCT-[A-Z0-9]{3,4}-[A-Z0-9]{2,6}\b", re.IGNORECASE)
+
+EMERGENCY = """National emergency (police/fire/ambulance): 112
+Police: 100 | Fire: 101 | Ambulance: 108 | Women helpline: 1091 | Child helpline: 1098
+Cyber crime: 1930 | Disaster management: 1078 | Electricity emergency: 1912"""
+
+
+class ChatIn(BaseModel):
+    session_id: str = Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    message: str = Field(min_length=1, max_length=1500)
+
+
+class ChatMessageOut(BaseModel):
+    id: str
+    role: str
+    content: str
+
+
+async def _lookup_codes(db: AsyncSession, message: str) -> list[str]:
+    """Public status lines for any complaint codes the user quotes."""
+    lines: list[str] = []
+    for code in {m.upper() for m in CODE_RE.findall(message)}:
+        c = (await db.execute(select(Complaint).where(Complaint.complaint_code == code))).scalar_one_or_none()
+        if c is None:
+            lines.append(f"{code}: no complaint with this code exists.")
+        else:
+            lines.append(
+                f"{code}: '{c.title}' — status {c.status.replace('_', ' ')}, "
+                f"priority {c.priority}, department {c.department.name if c.department else 'not yet assigned'}, "
+                f"filed {c.created_at:%d %b %Y}"
+                + (f". Resolution note: {c.resolution_note}" if c.resolution_note else "")
+            )
+    return lines
+
+
+@router.get("/{session_id}", response_model=list[ChatMessageOut])
+async def history(session_id: str, db: AsyncSession = Depends(get_db)) -> list[dict]:
+    rows = (
+        await db.execute(select(ChatMessage).where(ChatMessage.session_id == session_id).order_by(ChatMessage.created_at).limit(200))
+    ).scalars().all()
+    return [{"id": m.id, "role": m.role, "content": m.content} for m in rows]
+
+
+def _fallback_reply(message: str, lookups: list[str] | None = None) -> str:
+    """Deterministic, grounded reply when no LLM key is configured."""
+    m = message.lower()
+    codes = [x.upper() for x in CODE_RE.findall(message)]
+    if any(w in m for w in ["fire", "accident", "live wire", "electric shock", "flood", "crime", "attack", "medical", "ambulance", "injured", "danger"]):
+        return ("If this is an emergency or someone is in danger, please call right away:\n" + EMERGENCY +
+                "\nOnce you are safe, you can file or track a civic complaint here for non-urgent follow-up.")
+    if codes:
+        if lookups:
+            return "Here's what I found for those complaint codes (public status):\n" + "\n".join(f"- {line}" for line in lookups)
+        return (f"I can look up complaint codes like {', '.join(codes)}. Open Civic Complaints and search the code there for full details and status history. "
+                "If the code is not found, double-check the format (e.g. CT-2026-ABC123).")
+    if any(w in m for w in ["report", "file", "complain", "pothole", "garbage", "streetlight", "drain", "water"]):
+        return ("To report an issue: go to Civic Complaints > Report an issue (sign-in required). "
+                "Add a title, description, map location and photos. The system suggests a category and priority, and a human reviews it. "
+                "After filing you can track status: submitted > under review > assigned > in progress > resolved.")
+    if any(w in m for w in ["track", "status", "where is my", "progress"]):
+        return ("To track a complaint, open Civic Complaints and search by your complaint code (format CT-2026-ABC123). "
+                "You'll see its current status, department and updates.")
+    if any(w in m for w in ["department", "contact", "phone", "email", "who handles"]):
+        return ("You can find department responsibilities and contact details on the Departments page. "
+                "For emergencies call 112; for electricity emergencies call 1912.")
+    if any(w in m for w in ["project", "budget", "map", "ward", "scorecard"]):
+        return ("Projects, Budget Transparency, the Infrastructure Map and Ward Scorecards are public pages - no sign-in needed. "
+                "They show project progress, budgets and ward-level complaint performance (demo data).")
+    return ("I can help with reporting issues, tracking a complaint code (CT-2026-ABC123), finding the right department, or explaining projects and budgets. "
+            "For emergencies call 112. What would you like to do?")
+
+
+@router.post("")
+async def chat(body: ChatIn, request: Request, db: AsyncSession = Depends(get_db)) -> StreamingResponse:
+    member = await optional_member(request)
+    db.add(ChatMessage(session_id=body.session_id, user_id=member.user_id if member else None, role="user", content=body.message))
+    await db.commit()
+    user_id = member.user_id if member else None
+    lookups = await _lookup_codes(db, body.message)
+
+    async def events():
+        reply = _fallback_reply(body.message, lookups)
+        # Stream in small chunks so the existing frontend streaming UI still works.
+        for i in range(0, len(reply), 48):
+            yield f"data: {json.dumps({'delta': reply[i:i+48]})}\n\n"
+        async with AsyncSessionLocal() as s:
+            s.add(ChatMessage(session_id=body.session_id, user_id=user_id, role="assistant", content=reply))
+            await s.commit()
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

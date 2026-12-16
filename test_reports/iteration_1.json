@@ -1,0 +1,74 @@
+{
+  "iteration": 1,
+  "mode": "generate",
+  "summary": "Backend pytest suite (13 tests) passed. 8 acceptance-matrix criteria mapped to 8 browser checks + 4 backend test files (permissions, complaint lifecycle/official workflow, ai alerts, budget ledger). Customer-case notification-bell fix verified on both signed-out (/map) and signed-in (/dashboard) pages: dropdown opens with 'AI alerts' label and alert items, no Base UI MenuGroupContext crash, no runtime error overlay, 'View all AI alerts' navigates to /ai-analytics. Two checks initially failed due to test-script issues (stale embedded Clerk sign-in ticket, premature assertion before async map data loaded) -- both reclassified as flaky after fixing the check (not app bugs) and passed on rerun. All other checks passed clean.",
+  "passed": 9,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "REPORTED BUG: notification bell crash (MenuGroupContext) must be fixed",
+      "name": "notification-bell-opens-no-crash",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Signed-out /map: clicked notification-center, dropdown showed 'AI alerts' label + items, no vite-error-overlay; 'View all AI alerts' navigated to /ai-analytics. Also re-verified on signed-in /dashboard inside citizen-login-ticket-dashboard check."
+    },
+    {
+      "criterion": "Landing page loads with live stats + map",
+      "name": "landing-page-stats-and-map",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "landing-stat-projects == '12', landing-stat-complaints numeric, .leaflet-container visible with markers on /"
+    },
+    {
+      "criterion": "Citizen files complaint with AI suggestion",
+      "name": "citizen-complaint-create-ai-map",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in via fresh Clerk sign-in ticket (robust fallback to window.Clerk.client.signIn.create), description triggered ai-suggestion-panel: category 'Garbage/Waste Management', department 'Sanitation Department'; map pin set coords; submit navigated to /complaints/<id> with CT-2026-ED11BC code. Row prefixed TEST_; no delete endpoint exists for complaints (documented limitation, left as TEST_ data per backend test suite convention)."
+    },
+    {
+      "criterion": "Role-based dashboards (citizen / official / admin)",
+      "name": "citizen-login-ticket-dashboard + official-dashboard-shows-department-view + admin-dashboard-shows-kpis-and-alerts",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Citizen: 'My civic dashboard' + user-role-label visible. Official: 'Department dashboard' + 'Sanitation Department' text visible. Admin: 'Administrator dashboard' + user-role-label containing 'admin' visible. Each signed in via a freshly-minted one-time Clerk sign-in ticket (POST /v1/sign_in_tokens)."
+    },
+    {
+      "criterion": "Server-side permissions (citizen cannot create projects/budgets, cannot escalate role, cannot edit others' complaints; no-token 401)",
+      "name": "test_tscheck_permissions.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest: POST /projects as citizen -> 403; POST /projects/{id}/budgets as citizen -> 403; PATCH /users/{own id} role:admin -> 403; citizen2 PATCH citizen's complaint -> 403; GET /users/me no token -> 401. 13/13 backend tests passed in 47.29s."
+    },
+    {
+      "criterion": "Official workflow scoped to department (status transitions, resolution note required, cross-department 403)",
+      "name": "test_tscheck_complaint_lifecycle.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest: Sanitation official moves assigned Sanitation complaint assigned->in_progress->resolved (422 without resolution_note); same official on Roads (MC-ROAD) complaint -> 403."
+    },
+    {
+      "criterion": "Map page filters, list view, mobile nav sheet",
+      "name": "map-filters-and-toggle + mobile-nav-sheet-opens",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Department filter changes 'N projects · N complaints shown' subtitle count; list-view-toggle shows map-list-view; at 390px viewport mobile-nav-toggle opens mobile-nav-sheet. First run of map-filters-and-toggle failed on asserting subtitle change before the async Supabase-backed data had loaded (0/0 placeholder); rerun with a wait for non-zero project count passed -- reclassified flaky (test timing, not an app bug); backend GET /api/projects and /api/complaints confirmed 200 with seeded data throughout."
+    },
+    {
+      "criterion": "AI analytics explainability (delay, budget_anomaly, recurring alert types with numeric explanations)",
+      "name": "ai-analytics-why-this-alert + test_tscheck_ai_alerts.py",
+      "lane": "browser+backend",
+      "status": "passed",
+      "evidence": "Browser: /ai-analytics lists alerts, ai-alert-explain-toggle reveals ai-alert-explanation text. Backend: GET /ai/alerts returns all 3 types (delay, budget_anomaly, recurring), each with an explanation field."
+    }
+  ],
+  "notes": [
+    "citizen-login-ticket-dashboard and citizen-complaint-create-ai-map checks initially failed on first rerun because the persisted check URL embedded a one-time-use Clerk sign-in ticket from an earlier session (tickets expire after single use) -- not an app defect. Fixed by regenerating a fresh ticket via POST https://api.clerk.com/v1/sign_in_tokens per run and adding a robust fallback (window.Clerk.client.signIn.create + Clerk.setActive) directly in the check script so future runs degrade gracefully if auto-redirect is slow.",
+    "map-filters-and-toggle initially failed asserting on '0 projects · 0 complaints shown' captured before the frontend's async data fetch (Supabase pooler latency ~1-1.5s, documented in spec_deviations) completed; fixed by waiting for a non-zero count before asserting. Backend data confirmed healthy via curl (200 OK, 12 projects / 23+ complaints incl. the TEST_ one created during this run).",
+    "Deleted stray official-and-admin-dashboards combined check (superseded by split official-dashboard-shows-department-view / admin-dashboard-shows-kpis-and-alerts checks, since reusing one Clerk ticket across two logins in one script is not possible -- tickets are single-use).",
+    "TEST_ complaint 'TEST_ garbage not collected near market' (CT-2026-ED11BC) was created by the citizen-complaint-create-ai-map check per the criterion's exact wording; complaints have no delete endpoint in this app (confirmed via existing backend test suite comments), so it remains as a TEST_-prefixed row for traceability; no seed/demo rows were touched."
+  ]
+}

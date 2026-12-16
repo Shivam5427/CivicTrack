@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "project_name": "CivicTrack",
+  "tagline": "AI-Powered Public Infrastructure Transparency & Grievance Management System",
+  "design_archetype": "ARCHETYPE 4: SWISS & HIGH-CONTRAST + CIVIC TECH PRECISION (Navy Blue Command & Clear Data Hierarchy)",
+  "theme_strategy": "Clean Light Dashboard with Dark Navy Structural Header and Crisp White Elevated Content Panels",
+  "locale_settings": {
+    "country": "India",
+    "currency": "INR",
+    "currency_symbol": "₹",
+    "number_formatting": "Indian numbering format (e.g. ₹12.50 Cr, ₹45.80 Lakhs, ₹1,20,000)",
+    "date_format": "DD/MM/YYYY and DD MMM YYYY (e.g., 24 Oct 2026)",
+    "time_format": "12-hour with AM/PM (e.g., 03:45 PM)"
+  },
+  "typography": {
+    "font_family_heading": "Outfit, sans-serif",
+    "font_family_body": "Plus Jakarta Sans, sans-serif",
+    "font_family_mono": "JetBrains Mono, monospace",
+    "fontsource_imports": [
+      "@import \"@fontsource-variable/outfit\";",
+      "@import \"@fontsource-variable/plus-jakarta-sans\";",
+      "@import \"@fontsource-variable/jetbrains-mono\";"
+    ],
+    "scale_px": {
+      "display": 56,
+      "h1": 44,
+      "h2": 32,
+      "h3": 22,
+      "body": 16,
+      "caption": 14
+    },
+    "rules": {
+      "headings": "font-bold tracking-tight text-slate-900 leading-tight",
+      "subheadings": "font-medium text-slate-600 text-base lg:text-lg",
+      "body": "font-normal text-slate-700 leading-relaxed text-sm md:text-base",
+      "labels": "font-semibold tracking-[0.08em] uppercase text-xs text-slate-500",
+      "numbers_stats": "font-bold font-mono tracking-tight text-slate-900",
+      "currency_values": "font-mono font-semibold"
+    }
+  },
+  "colors": {
+    "primary": "#0F1E36",
+    "primary_hover": "#172E54",
+    "accent": "#0284C7",
+    "on_accent": "#FFFFFF",
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#F8FAFC",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569",
+        "roles": {
+          "link": "#0284C7",
+          "error": "#DC2626",
+          "success": "#16A34A",
+          "warning": "#D97706"
+        }
+      },
+      {
+        "name": "card_panel",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "border": "#E2E8F0",
+          "link": "#0284C7",
+          "error": "#DC2626",
+          "success": "#16A34A",
+          "warning": "#D97706"
+        }
+      },
+      {
+        "name": "navy_header",
+        "kind": "solid",
+        "bg": "#0B1528",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "border": "#1E293B",
+          "link": "#38BDF8",
+          "badge_bg": "#1E293B",
+          "badge_text": "#38BDF8"
+        }
+      },
+      {
+        "name": "sidebar_nav",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#1E293B",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "active_bg": "#0F1E36",
+          "active_text": "#FFFFFF",
+          "hover_bg": "#F1F5F9",
+          "hover_text": "#0F1E36",
+          "border": "#E2E8F0"
+        }
+      },
+      {
+        "name": "ai_alert_panel",
+        "kind": "solid",
+        "bg": "#FEF2F2",
+        "on_bg": "#991B1B",
+        "on_bg_muted": "#B91C1C",
+        "roles": {
+          "border": "#FECACA",
+          "badge_bg": "#FEE2E2",
+          "badge_text": "#DC2626",
+          "action_btn": "#DC2626"
+        }
+      },
+      {
+        "name": "ai_alert_warning",
+        "kind": "solid",
+        "bg": "#FFFBEB",
+        "on_bg": "#92400E",
+        "on_bg_muted": "#B45309",
+        "roles": {
+          "border": "#FDE68A",
+          "badge_bg": "#FEF3C7",
+          "badge_text": "#D97706"
+        }
+      },
+      {
+        "name": "status_badge_green",
+        "kind": "solid",
+        "bg": "#DCFCE7",
+        "on_bg": "#166534",
+        "on_bg_muted": "#15803D"
+      },
+      {
+        "name": "status_badge_yellow",
+        "kind": "solid",
+        "bg": "#FEF3C7",
+        "on_bg": "#92400E",
+        "on_bg_muted": "#B45309"
+      },
+      {
+        "name": "status_badge_orange",
+        "kind": "solid",
+        "bg": "#FFEDD5",
+        "on_bg": "#9A3412",
+        "on_bg_muted": "#C2410C"
+      },
+      {
+        "name": "status_badge_red",
+        "kind": "solid",
+        "bg": "#FEE2E2",
+        "on_bg": "#991B1B",
+        "on_bg_muted": "#B91C1C"
+      },
+      {
+        "name": "hero_banner",
+        "kind": "image",
+        "contrast_against": "#0B1528",
+        "guarantee": "scrim: linear-gradient(135deg, rgba(11,21,40,0.92) 0%, rgba(15,30,54,0.85) 100%)",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#CBD5E1",
+        "roles": {
+          "link": "#38BDF8",
+          "accent_btn": "#0284C7"
+        }
+      }
+    ],
+    "status_indicators": {
+      "completed_on_track_resolved": "#16A34A",
+      "in_progress_pending": "#D97706",
+      "delayed_under_review": "#EA580C",
+      "critical_escalated_high_risk": "#DC2626",
+      "neutral_sanctioned": "#475569"
+    }
+  },
+  "entry_surfaces": {
+    "/": "editorial split landing — hero banner with live civic stats left, interactive map preview & public transparency feed right",
+    "/login": "branded split login — government transparency positioning panel with security badges left, accessible authentication form right",
+    "/register": "branded split registration — civic engagement manifesto and role selector left, structured citizen/official signup form right"
+  },
+  "layout_architecture": {
+    "dashboard_grid": "Fixed dark navy top-bar (h-16), left collapsible desktop sidebar (w-64), fluid main content area (p-6 lg:p-8) on bg-slate-50",
+    "sidebar_navigation_items": [
+      {"id": "nav-dashboard", "label": "Dashboard", "path": "/dashboard", "icon": "LayoutDashboard"},
+      {"id": "nav-infrastructure-map", "label": "Infrastructure Map", "path": "/map", "icon": "MapPin"},
+      {"id": "nav-projects", "label": "Projects", "path": "/projects", "icon": "HardHat"},
+      {"id": "nav-budget-transparency", "label": "Budget Transparency", "path": "/budgets", "icon": "IndianRupee"},
+      {"id": "nav-civic-complaints", "label": "Civic Complaints", "path": "/complaints", "icon": "AlertCircle"},
+      {"id": "nav-ai-analytics", "label": "AI Analytics", "path": "/ai-analytics", "icon": "Sparkles"},
+      {"id": "nav-departments", "label": "Departments", "path": "/departments", "icon": "Building2"},
+      {"id": "nav-contractors", "label": "Contractors", "path": "/contractors", "icon": "Briefcase"},
+      {"id": "nav-settings", "label": "Settings", "path": "/settings", "icon": "Sliders"}
+    ],
+    "header_elements": [
+      {"id": "brand-logo", "label": "CivicTrack National Infrastructure Portal with Emblem badge"},
+      {"id": "global-search", "label": "Global search input with keyboard shortcut tooltip (Ctrl+K)"},
+      {"id": "role-switcher-quick-view", "label": "Demo role switcher: Citizen / Department Official / Admin for quick testing"},
+      {"id": "notification-center", "label": "Notification bell with unread AI alerts counter dropdown"},
+      {"id": "user-profile-menu", "label": "User avatar with name, role badge, profile & logout trigger"}
+    ],
+    "bento_dashboard_sections": [
+      {"name": "Summary KPI Stat Cards", "grid": "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5"},
+      {"name": "Map & Priority AI Alerts split", "grid": "grid-cols-1 lg:grid-cols-12 gap-6 (Map: col-span-8, AI Alerts Feed: col-span-4)"},
+      {"name": "Infrastructure Projects & Recent Grievances", "grid": "grid-cols-1 lg:grid-cols-2 gap-6"},
+      {"name": "Budget Utilization & Department Allocation", "grid": "grid-cols-1 lg:grid-cols-12 gap-6 (Budget Charts: col-span-7, Audit Trail: col-span-5)"}
+    ]
+  },
+  "interactive_map_guidelines": {
+    "library": "Leaflet with react-leaflet (or direct L.map container hook) + OpenStreetMap tiles",
+    "container_styling": "rounded-xl border border-slate-200 overflow-hidden shadow-sm relative z-0",
+    "marker_taxonomy": {
+      "project_active": "Blue circle marker with construction icon",
+      "project_delayed": "Red circle marker with pulse animation",
+      "complaint_open": "Orange pin with category glyph",
+      "complaint_resolved": "Green pin with checkmark glyph"
+    },
+    "feature_set": [
+      "Department and category filter pills atop the map",
+      "Interactive marker click popover with thumbnail, budget, contractor, and progress bar",
+      "Map/List view toggle switch",
+      "Cluster toggle for high-density complaints",
+      "Pinpoint location picker modal for citizen complaint filing with GPS capture simulation"
+    ]
+  },
+  "ai_ml_system_features": {
+    "explainability_rule": "Every AI insight must render an 'AI Analysis Explanation' tag describing exact rule/model signals (e.g., 'Triggered because reported completion date moved 45 days past sanctioned deadline with <60% physical progress').",
+    "modules": [
+      {
+        "name": "Complaint Category & Priority Classifier",
+        "description": "Auto-suggests category (e.g. Roads & Potholes, Water Supply) and assigns priority (Critical/High/Medium/Low) based on hazard severity."
+      },
+      {
+        "name": "Project Delay Detection Engine",
+        "description": "Compares milestone timeline vs reported progress and flags risk probability with mitigation recommendations."
+      },
+      {
+        "name": "Budget Anomaly Detector",
+        "description": "Flags expenditure spikes, cost overrun risks, and variance between sanctioned vs revised estimates."
+      },
+      {
+        "name": "Recurring Complaint Hotspot Clusterer",
+        "description": "Identifies recurring grievance clusters within 500m radius indicating structural infrastructure failures."
+      }
+    ]
+  },
+  "media_assets": {
+    "images": [
+      {
+        "category": "hero_background",
+        "url": "https://images.unsplash.com/photo-1590166068416-fd25b2442774?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA4Mzl8MHwxfHNlYXJjaHwyfHxjaXR5JTIwcm9hZCUyMGNvbnN0cnVjdGlvbiUyMHByb2plY3R8ZW58MHx8fHwxNzk2OTA0MTYyfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Modern urban highway and infrastructure cityscape for public landing hero banner"
+      },
+      {
+        "category": "project_highway_flyover",
+        "url": "https://images.unsplash.com/photo-1708358131361-93680cf7b4cf?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA4Mzl8MHwxfHNlYXJjaHwzfHxjaXR5JTIwcm9hZCUyMGNvbnN0cnVjdGlvbiUyMHByb2plY3R8ZW58MHx8fHwxNzk2OTA0MTYyfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Elevated coastal road and flyover junction project"
+      },
+      {
+        "category": "project_expressway",
+        "url": "https://images.unsplash.com/photo-1708358131308-c2dad0046a73?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA4Mzl8MHwxfHNlYXJjaHw0fHxjaXR5JTIwcm9hZCUyMGNvbnN0cnVjdGlvbiUyMHByb2plY3R8ZW58MHx8fHwxNzk2OTA0MTYyfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Urban corridor expansion and multi-lane expressway construction"
+      },
+      {
+        "category": "project_roadwork_machinery",
+        "url": "https://images.unsplash.com/photo-1724648179736-fef1ae010d6b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA4Mzl8MHwxfHNlYXJjaHwxfHxjaXR5JTIwcm9hZCUyMGNvbnN0cnVjdGlvbiUyMHByb2plY3R8ZW58MHx8fHwxNzk2OTA0MTYyfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Road resurfacing equipment and active asphalt paving"
+      }
+    ]
+  },
+  "motion_and_interactions": {
+    "principles": [
+      "Subtle micro-interactions: card elevation shift -translate-y-0.5 with soft shadow on hover",
+      "Pill badge hover states with border highlight",
+      "Staggered entrance animation for dashboard KPI cards (duration: 0.25s, ease: easeOut)",
+      "Map marker hover tooltip with fade-in and scale spring",
+      "Tab transitions with linear slide and opacity transition",
+      "Strict compliance with prefers-reduced-motion using conditional CSS transitions"
+    ]
+  },
+  "accessibility_rules": {
+    "wcag_compliance": "WCAG 2.1 AA Compliant",
+    "minimum_contrast": "4.5:1 for standard body text, 3:1 for large display headers and interactive icon affordances",
+    "focus_rings": "focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 outline-none",
+    "data_testids": "MANDATORY data-testid on every interactive element (buttons, tabs, inputs, map pins, filter chips, modal triggers)",
+    "aria_labels": "All icon-only buttons (notifications, settings, search triggers, map zoom) must include descriptive aria-label"
+  },
+  "instructions_to_main_agent": [
+    "Install required map dependencies: run `cd /app/frontend && yarn add leaflet @types/leaflet react-leaflet` (and install leaflet CSS in main.tsx/index.css)",
+    "Configure Tailwind v4 theme in `/app/frontend/src/index.css` by importing `@fontsource-variable/outfit`, `@fontsource-variable/plus-jakarta-sans`, and `@fontsource-variable/jetbrains-mono`",
+    "Preserve and follow Indian currency formatting (₹, Lakhs, Crores) across all budget numbers, project estimates, and contractor contracts",
+    "Build a quick demo role-switcher in the header so evaluators can seamlessly test Citizen, Department Official, and Administrator views",
+    "Render the AI alerts with prominent badges, confidence scores, and an expandable 'Explainability & Reasoning' drawer",
+    "Ensure the interactive map on `/map` and the main dashboard supports filtering by status, department, and category with custom Leaflet markers",
+    "Add 'Civic Issue Reporting' flow with image upload preview, category auto-classification badge, priority calculation, and map coordinate picker",
+    "Include a 'Citizen Verification' mechanism for resolved complaints with before/after photo comparison slider or side-by-side cards",
+    "Every component and interactive element MUST have kebab-case `data-testid` (e.g. data-testid='submit-complaint-btn', data-testid='project-filter-all')"
+  ]
+}
