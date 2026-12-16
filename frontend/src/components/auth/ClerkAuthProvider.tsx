@@ -47,7 +47,7 @@ export default function ClerkAuthProvider({ children }: { children: React.ReactN
     let cancelled = false;
     const load = async (attempt = 0) => {
       try {
-        const cfg = (await (await fetch(`/api/clerk/config`)).json()) as ClerkConfig;
+        const cfg = (await (await fetch("https://civictrack-jbbg.onrender.com/api/clerk/config")).json()) as ClerkConfig;
         if (cfg.enabled) {
           if (!cancelled) setConfig(cfg);
           return;
