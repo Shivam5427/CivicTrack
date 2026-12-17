@@ -1,4 +1,5 @@
 /** Typed fetch layer over /api. Frontend calls relative paths only (Vite proxies /api in dev). */
+const API_BASE_URL = "https://civictrack-jbbg.onrender.com";
 export type TokenGetter = () => Promise<string | null>;
 
 let getToken: TokenGetter | null = null;
@@ -48,7 +49,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       // no token available; proceed unauthenticated
     }
   }
-  const res = await fetch(`/api${path}`, { ...init, headers });
+  const res = await fetch(`${API_BASE_URL}/api${path}`, { ...init, headers });
   const text = await res.text();
   let body: unknown = null;
   if (text) {
@@ -95,7 +96,7 @@ export async function apiStream(
       /* unauthenticated */
     }
   }
-  const res = await fetch(`/api${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+  const res = await fetch(`${API_BASE_URL}/api${path}`, { method: "POST", headers, body: JSON.stringify(body) });
   if (!res.ok) {
     const text = await res.text();
     let parsed: unknown = text;
