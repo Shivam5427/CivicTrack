@@ -40,11 +40,34 @@ const [mapTarget, setMapTarget] = useState<[number, number] | null>(null);
     try{const r=await apiPost<ClassifyResult>("/ai/classify",{text});setSuggestion(r);if(!form.category)setForm(f=>({...f,category:r.category}));}catch(e){toast.error(errorMessage(e));}
     finally{setSuggesting(false);}
   };
-  const submit=useMutation({
-    mutationFn:()=>apiPost<Complaint>("/complaints",{title:form.title,description:form.description,category:form.category||"Other",location_name:form.location_name,latitude:Number(form.latitude),longitude:Number(form.longitude),ward:form.ward||null,project_id:form.project_id||null}),
-    onSuccess:(c)=>{toast.success(`Complaint filed: ${c.complaint_code}`);qc.invalidateQueries({queryKey:["complaints"]});navigate(`/complaints/${c.id}`);},
-    onError:e=>toast.error(errorMessage(e)),
-  });
+  const submit = useMutation({
+  mutationFn: async () => {
+    const complaint = await apiPost<Complaint>("/complaints", {
+      title: form.title,
+      description: form.description,
+      category: form.category || "Other",
+      location_name: form.location_name,
+      latitude: Number(form.latitude),
+      longitude: Number(form.longitude),
+      ward: form.ward || null,
+      project_id: form.project_id || null,
+    });
+
+    for (const file of files) {
+      await apiPost(
+        `/complaints/${complaint.id}/images?file_id=${file.id}&image_type=evidence`
+      );
+    }
+
+    return complaint;
+  },
+  onSuccess: (c) => {
+    toast.success(`Complaint filed: ${c.complaint_code}`);
+    qc.invalidateQueries({ queryKey: ["complaints"] });
+    navigate(`/complaints/${c.id}`);
+  },
+  onError: (e) => toast.error(errorMessage(e)),
+});
 
   if(!isSignedIn) return <Panel title="Sign in required"><p className="text-sm text-slate-600">Please sign in to file a complaint.</p><Button onClick={()=>navigate("/sign-in")}>Sign in</Button></Panel>;
   const set=(k:string,v:string)=>setForm(f=>({...f,[k]:v}));

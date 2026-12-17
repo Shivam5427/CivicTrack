@@ -63,4 +63,9 @@ async def get_file(file_id: str, db: AsyncSession = Depends(get_db)):
     path = Path(row.path)
     if not path.exists():
         raise HTTPException(status_code=404, detail="File content missing")
-    return FileResponse(path, media_type=row.content_type, filename=row.filename)
+    return FileResponse(
+        path,
+        media_type=row.content_type,
+        filename=row.filename,
+        content_disposition_type="inline",
+    )
