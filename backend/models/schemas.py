@@ -211,7 +211,7 @@ def image_url_of(img: ProjectImage | ComplaintImage) -> str | None:
     if getattr(img, "image_url", None):
         return img.image_url
     if img.file_id:
-        return f"/api/files/{img.file_id}"
+        return f"https://civictrack-jbbg.onrender.com/api/files/{img.file_id}"
     return None
 
 
@@ -328,7 +328,7 @@ def assignment_out(a: Assignment) -> dict:
 def file_out(f: StoredFile) -> dict:
     return {
         "id": f.id, "filename": f.filename, "content_type": f.content_type,
-        "size": f.size, "url": f"/api/files/{f.id}", "created_at": f.created_at,
+        "size": f.size, "url": f"https://civictrack-jbbg.onrender.com/api/files/{f.id}", "created_at": f.created_at,
     }
 
 
